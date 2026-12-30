@@ -24,12 +24,18 @@ def run_quiz(sections, rounds):
 
         try:
             result = grade(question, notes, answer)
-            score, missed = int(result["score"]), result["missed"]
+            score = max(0, min(10, int(result["score"])))
         except (json.JSONDecodeError, KeyError, TypeError, ValueError):
-            print("Couldn't grade that one, skipping it")
+            print("Couldn't grade that one, skipping it.")
             continue
 
-        print(f"{score}/10. Missed: {missed}")
+        print(f"\nScore: {score}/10")
+        print(f"Got right: {result['correct'] or 'nothing yet'}")
+        print(f"Missed: {result['missed'] or 'nothing'}")
+        print(f"Expected answer: {result['expected']}")
+        scores.append(score)
+
+        score = max(0, min(10, int(result["score"])))
         scores.append(score)
 
     if scores:
