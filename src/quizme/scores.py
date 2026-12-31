@@ -10,7 +10,7 @@ def load_history():
         return []
     return json.loads(HISTORY_FILE.read_text(encoding="utf-8"))
 
-def save_attempt(title, question, score, missed):
+def save_attempt(title, question, answer, score, missed):
     history = load_history()
     history.append({
         "date": datetime.now().isoformat(timespec="seconds"),

@@ -9,6 +9,7 @@ from rich.console import Console
 from quizme.llm import ask_question, grade
 from quizme.notes import get_notes, load_sections, trim
 from quizme.scores import clear_history, pick_section, save_attempt, weakest_topics
+from quizme.chat import run_chat                          # with the imports
 
 console = Console(highlight=False)
 
@@ -67,7 +68,7 @@ def run_quiz(sections, rounds):
         show(f"Expected answer: {result['expected']}", "cyan")
 
         scores.append(score)
-        save_attempt(title, question, score, result["missed"])
+        save_attempt(title, question, answer, score, result["missed"])
 
     if scores:
         average = sum(scores) / len(scores)
@@ -85,6 +86,7 @@ def main():
     parser = argparse.ArgumentParser(description="Quiz yourself on your notes.")
     parser.add_argument("notes", nargs="?", default=os.getenv("NOTES_PATH"))
     parser.add_argument("-n", "--rounds", type=int, default=5)
+    parser.add_argument("--chat", action="store_true", help="review topics you were quizzed on")
     parser.add_argument("--reset", action="store_true", help="delete all saved scores")
     args = parser.parse_args()
 
@@ -105,6 +107,10 @@ def main():
         parser.error("no sections found (it looks for ###, #### and ##### headings)")
 
     try:
-        run_quiz(sections, args.rounds)
+        if args.chat:
+            run_chat(sections)
+        else:
+            run_quiz(sections, args.rounds)
     except APIConnectionError:
         show("Can't reach Ollama. Is it running?", "red")
+        
